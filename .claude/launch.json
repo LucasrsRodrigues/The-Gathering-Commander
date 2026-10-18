@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "-w", "@gathering-hall/web", "--", "--host", "--port", "5180", "--strictPort"],
+      "port": 5180
+    },
+    {
+      "name": "render-bench",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "spikes/render-bench", "run", "dev", "--", "--host", "--port", "5173", "--strictPort"],
+      "port": 5173
+    }
+  ]
+}
