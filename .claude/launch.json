@@ -4,13 +4,49 @@
     {
       "name": "web",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "-w", "@gathering-hall/web", "--", "--host", "--port", "5180", "--strictPort"],
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "-w",
+        "@gathering-hall/web",
+        "--",
+        "--host",
+        "--port",
+        "5180",
+        "--strictPort"
+      ],
       "port": 5180
+    },
+    {
+      "name": "web-preview",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "preview",
+        "-w",
+        "@gathering-hall/web",
+        "--",
+        "--host",
+        "--port",
+        "5181",
+        "--strictPort"
+      ],
+      "port": 5181
     },
     {
       "name": "render-bench",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "spikes/render-bench", "run", "dev", "--", "--host", "--port", "5173", "--strictPort"],
+      "runtimeArgs": [
+        "--prefix",
+        "spikes/render-bench",
+        "run",
+        "dev",
+        "--",
+        "--host",
+        "--port",
+        "5173",
+        "--strictPort"
+      ],
       "port": 5173
     }
   ]
