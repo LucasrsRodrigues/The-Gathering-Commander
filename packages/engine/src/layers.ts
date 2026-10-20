@@ -7,6 +7,7 @@
 // another (613.8), which then comes after it. Elsewhere (hand, stack, graveyard) only the printed card applies.
 
 import { typesOf } from './cards'
+import { KEYWORDS } from './types'
 import { evalValue, matchesFilter } from './effects/value'
 import type {
   Affected, CardRef, CardType, Change, ContinuousEffect, GameObject, GameState, Keyword, Layer, ManaAbility, ManaColor, ManaCost,
@@ -195,7 +196,7 @@ function apply(state: GameState, board: Board, part: Part, ids: readonly ObjectI
       }
       case 'addColors': c.colors = COLORS.filter((x) => c.colors.includes(x) || ch.colors.includes(x)); break
       case 'setColors': c.colors = COLORS.filter((x) => ch.colors.includes(x)); break
-      case 'addKeywords': c.keywords = [...new Set([...c.keywords, ...ch.keywords])]; break
+      case 'addKeywords': c.keywords = KEYWORDS.filter((k) => c.keywords.includes(k) || ch.keywords.includes(k)); break // canonical order, as printed
       case 'loseAllAbilities':
         c.keywords = []
         c.statics = []

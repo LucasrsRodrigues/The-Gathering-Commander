@@ -17,7 +17,7 @@ import { advanceStep, finishCleanup, givePriority, passPriority } from './turn'
 import { Tx } from './tx'
 import { STEPS, type Action, type CardRef, type GameObject, type GameState, type ManaActivation, type PlayerId, type ReduceResult, type Step, type ZoneKind } from './types'
 import { drawCards, moveObject, shuffleLibrary } from './zones'
-import { checkTargets } from './effects/targets'
+import { castTargetsOf, checkTargets } from './effects/targets'
 import { pushTrigger, stackTriggers } from './triggers'
 import { activateAbility } from './activate'
 import { answerArrange, answerSearch } from './libraryChoice'
@@ -231,7 +231,7 @@ function applyGameAction(tx: Tx, action: Action) {
       const obj = ownCard(tx, actor, action.objectId, ['hand', 'command'])
       // Épico 11, CR 601.2c: targets are chosen before costs are paid. A spell with target specs cast without targets
       // (a table that does not ask yet) resolves by hand, as before.
-      const specs = obj.card.rules?.spell?.targets ?? []
+      const specs = castTargetsOf(obj.card.rules) // a spell's targets, or an Aura's "Enchant" (épico 12)
       if (action.targets !== undefined) {
         if (!specs.length) fail('invalidAction', 'Essa mágica não tem alvos.')
         const problem = checkTargets(s, specs, action.targets, { controller: actor, sourceId: obj.id })

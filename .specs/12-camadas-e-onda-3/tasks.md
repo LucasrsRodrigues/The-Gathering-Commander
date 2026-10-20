@@ -156,7 +156,7 @@ Cinco ondas e um fechamento.
     - **Achado:** `npm run typecheck` não confere os testes da web; o `npm run build` (`tsc -b`) confere.
 
 ## Onda B — Anexar e estáticas
-- [ ] **T12.4 — Equipar e Auras** _(req: 7–9)_ · depende de T12.2
+- [x] **T12.4 — Equipar e Auras** _(req: 7–9)_ · depende de T12.2
   - Escopo:
     - `attachedTo`, que se solta quando a permanente sai do campo;
     - efeito `attach`;
@@ -169,6 +169,58 @@ Cinco ondas e um fechamento.
     - equipar outra criatura tira o bônus da primeira;
     - Aura cujo objeto sai vai para o cemitério;
     - no navegador e na largura de tablet.
+  - Feito:
+    - **Motor:**
+      - efeito `attach` (CR 701.3), com timestamp novo para o equipamento (613.7e) e evento `attached`;
+      - `attachedTo` e `attachedAt` somem quando o objeto muda de zona;
+      - ações baseadas em estado (`checkAttachments`), sempre ligadas:
+        - Aura sem objeto, em objeto que não serve ao `enchant`, ou num objeto que saiu e voltou (timestamp
+          depois do anexo): vai para o cemitério (704.5m);
+        - equipamento em algo que não é criatura: solta e fica (704.5n).
+      - **Aura:**
+        - `CardRules.enchant`;
+        - `castTargetsOf`: ao lançar, o alvo é o `enchant`;
+        - ao resolver, ela entra anexada (303.4f);
+        - com o alvo inválido na resolução, vai para o cemitério (608.3b);
+        - lançada sem alvo (mesa antiga ou à mão), entra solta e fica com os jogadores.
+      - **Palavras-chave novas: Hexproof e Shroud** (702.11, 702.18), respeitadas nos alvos e na checagem da
+        resolução. As palavras-chave agora ficam na ordem canônica do motor.
+    - **Leitor:**
+      - "Equip {N}" e "Equip legendary creature {N}": habilidade ativada só como feitiço, com alvo "criatura que
+        você controla" (lendária, se o texto disser);
+      - "Enchant <x>";
+      - estáticas "Equipped/Enchanted creature gets ±N/±N [for each …] [and has <palavras-chave>]" e "… has
+        <palavras-chave>" (camadas 6 e 7c, afetando o objeto anexado).
+      - **Mudança no plano:** essas estáticas estavam na T12.5, mas vieram para cá porque as Botas dependem delas.
+    - **Mesa:**
+      - o anexo é desenhado atrás da permanente, deslocado (estilo Arena), fora das fileiras;
+      - as fileiras usam os tipos calculados;
+      - o menu mostra "Equipar {1}" (ou "Equipar criatura lendária {3}");
+      - lançar uma Aura abre a faixa de alvo;
+      - o diálogo de pagamento diz "Ativar Swiftfoot Boots".
+  - Verificado:
+    - Oracle real de 14 cartas:
+      - automáticas: Swiftfoot Boots, Lightning Greaves, Bonesplitter, Loxodon Warhammer, Holy Strength, Unholy
+        Strength, Shuko, Blackblade Reforged e Ethereal Armor;
+      - parciais: Rancor, Pacifism, Whispersilk Cloak, Konda's Banner e Utopia Sprawl.
+    - Motor (10 testes):
+      - as Botas dão resistência a magia e ímpeto: o oponente não pode mirar, o controlador pode;
+      - equipar outra criatura move os dois;
+      - as Greaves dão Shroud (ninguém mira);
+      - o equipamento fica solto quando a criatura sai;
+      - equipar só como feitiço;
+      - Holy Strength entra anexada (3/4) e vai para o cemitério quando a criatura sai;
+      - Aura com alvo que sumiu não resolve;
+      - Blackblade conta terrenos e recusa criatura não lendária no Equip {3};
+      - replay determinístico.
+    - Navegador:
+      - Botas lançadas, Krenko no campo (com "Fazer mesmo assim");
+      - "Equipar {1}" no menu, faixa de alvo, pagamento com a Montanha;
+      - as Botas encaixadas atrás do Krenko;
+      - a prévia do Krenko: Ímpeto e Resistência a Magia explicados, "Ganhou: Ímpeto e Resistência a Magia" e "Com
+        Swiftfoot Boots", sem o "acabou de chegar";
+      - também na largura de tablet.
+  - **Medição:** no top 1.000, automáticas de 18,3% para 18,9%, e automáticas ou parciais de 47,3% para 50,9%.
 - [ ] **T12.5 — Estáticas comuns** _(req: 2, 18)_ · depende de T12.4
   - Escopo: as estáticas do design:
     - "Equipped/Enchanted creature gets/has";

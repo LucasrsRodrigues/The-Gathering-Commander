@@ -3,7 +3,7 @@
 // - a trigger waiting on `chooseTargets` (engine decision): the same band answers it.
 // Legal targets come from the engine's own `legalTargetsInView`, so the highlights match what the engine accepts.
 
-import { legalTargetsInView, type ActionIntent, type PlayerId, type PlayerView, type Target, type TargetSpec } from '@gathering-hall/engine'
+import { castTargetsOf, legalTargetsInView, type ActionIntent, type PlayerId, type PlayerView, type Target, type TargetSpec } from '@gathering-hall/engine'
 import { createStore } from '../ui/store'
 
 type Cast = Extract<ActionIntent, { type: 'castSpell' }> | Extract<ActionIntent, { type: 'activateAbility' }>
@@ -49,9 +49,10 @@ export function castTargeting(view: PlayerView, action: ActionIntent): Targeting
   }
   if (action.type !== 'castSpell' || action.targets || action.payWith) return null
   const obj = view.objects[action.objectId]
-  const spell = obj?.card?.rules?.spell
-  if (!obj?.card || !spell?.targets?.length) return null
-  return { id: `cast:${obj.id}`, kind: 'cast', sourceId: obj.id, specs: spell.targets, title: obj.card.name, text: spell.text, chosen: [], action }
+  const specs = castTargetsOf(obj?.card?.rules) // a spell's targets, or an Aura's "Enchant" (épico 12)
+  if (!obj?.card || !specs.length) return null
+  const text = obj.card.rules?.spell?.text ?? 'Escolha o que esta Aura vai encantar.'
+  return { id: `cast:${obj.id}`, kind: 'cast', sourceId: obj.id, specs, title: obj.card.name, text, chosen: [], action }
 }
 
 // The trigger decision waiting on this seat, as a target mode.

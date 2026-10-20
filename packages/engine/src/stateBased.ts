@@ -6,7 +6,8 @@ import { continueMulligans } from './mulligan'
 import { beginTurn, givePriority, nextPlayerAfter, playersInOrder } from './turn'
 import type { Tx } from './tx'
 import type { GameEvent, LossReason, PlayerId, PlayerState } from './types'
-import { hasKeywordNow } from './layers'
+import { charsOf, hasKeywordNow } from './layers'
+import { matchesFilter } from './effects/value'
 import { hasKnownStats, isCreature, isPlaneswalker, LOYALTY, MINUS_ONE, PLUS_ONE, toughnessOf } from './stats'
 import { leaveTriggers } from './triggers'
 import { moveObject } from './zones'
@@ -21,7 +22,11 @@ function lossReason(p: PlayerState, poisonLimit: number, commanderDamageLimit: n
 
 export function checkStateBasedActions(tx: Tx) {
   if (tx.s.status !== 'playing') return
-  if (tx.s.ruleset.combatRules !== 'off') checkPermanents(tx)
+  checkAttachments(tx)
+  if (tx.s.ruleset.combatRules !== 'off') {
+    checkPermanents(tx)
+    checkAttachments(tx) // what died may have had something attached
+  }
   if (!tx.s.ruleset.autoLoss) return
   const { poisonLimit, commanderDamageLimit } = tx.s.ruleset
   for (const id of tx.s.seats) {
@@ -62,6 +67,35 @@ function checkPermanents(tx: Tx) {
       if (!reason) continue
       tx.emit({ type: 'destroyed', objectId: id, reason })
       moveObject(tx, id, 'graveyard')
+      changed = true
+    }
+  }
+}
+
+// CR 704.5m–n (épico 12): an Aura on nothing, or on something it cannot enchant, goes to the graveyard; an
+// Equipment on something that is not a creature becomes unattached and stays. A host that left the battlefield and
+// came back is a new object (its timestamp is after the attachment).
+function checkAttachments(tx: Tx) {
+  for (let changed = true; changed;) {
+    changed = false
+    for (const id of tx.s.battlefield.slice()) {
+      const obj = tx.s.objects[id]!
+      if (!obj.attachedTo) continue
+      const host = tx.s.objects[obj.attachedTo]
+      const there = !!host && host.zone === 'battlefield' && host.id !== id && host.timestamp <= (obj.attachedAt ?? Number.POSITIVE_INFINITY)
+      const c = charsOf(tx.s, obj)
+      if (c.subtypes.includes('Aura')) {
+        const enchant = obj.card.rules?.enchant
+        const fits = there && (!enchant || matchesFilter(tx.s, host!, enchant, { controller: c.controller, sourceId: id }))
+        if (fits) continue
+        moveObject(tx, id, 'graveyard')
+      } else {
+        if (there && (!c.subtypes.includes('Equipment') || isCreature(tx.s, host!))) continue
+        const w = tx.object(id)
+        delete w.attachedTo
+        delete w.attachedAt
+        tx.emit({ type: 'attached', objectId: id, to: null })
+      }
       changed = true
     }
   }

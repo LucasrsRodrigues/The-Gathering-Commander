@@ -48,6 +48,16 @@ describe('layoutTable', () => {
     expect(layout.cards.get(id)).toMatchObject({ x: 3, z: 1 })
   })
 
+  it('draws an attached permanent behind its host, not in a row (épico 12)', () => {
+    const s = game(2)
+    const [host, gear] = s.battlefield.filter((id) => s.objects[id]!.controller === 'p1')
+    const attached: GameState = { ...s, objects: { ...s.objects, [gear!]: { ...s.objects[gear!]!, attachedTo: host!, attachedAt: s.timestamp + 1 } } }
+    const { cards } = layoutTable(viewFor(attached, 'p1'), 'p1')
+    const h = cards.get(host!)!
+    const g = cards.get(gear!)!
+    expect([g.x > h.x, g.z < h.z, g.layer < h.layer]).toEqual([true, true, true])
+  })
+
   it('floats stack objects above the middle of the table', () => {
     let s = game(2)
     const card = s.zones.p1!.hand[0]!

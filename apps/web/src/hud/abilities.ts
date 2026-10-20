@@ -10,7 +10,9 @@ export type Activate = Extract<ActionIntent, { type: 'activateAbility' }>
 export function abilityItems(viewer: PlayerId | null, obj: ObjectView): MenuItem[] {
   if (!viewer || obj.zone !== 'battlefield' || obj.controller !== viewer || obj.faceDown) return []
   return (obj.card?.rules?.activated ?? []).map((ability, index) => ({
-    label: `Ativar: ${ability.text.replace(/\bthis card\b/g, obj.card?.name ?? 'esta carta')}`,
+    // "Equip {1}" reads "Equipar {1}" (épico 12); the rest shows its Oracle text.
+    label: /^Equip\b/.test(ability.text) ? ability.text.replace(/^Equip( legendary creature)?/, (_, l: string | undefined) => (l ? 'Equipar criatura lendária' : 'Equipar'))
+      : `Ativar: ${ability.text.replace(/\bthis card\b/g, obj.card?.name ?? 'esta carta')}`,
     action: { type: 'activateAbility', objectId: obj.id, index },
   }))
 }

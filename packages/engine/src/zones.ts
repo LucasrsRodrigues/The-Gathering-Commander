@@ -68,6 +68,8 @@ export function moveObject(tx: Tx, id: ObjectId, to: ZoneKind, opts: MoveOptions
   obj.deathtouchDamage = false
   obj.ptMods = []
   obj.controlledSince = tx.s.turn.number
+  delete obj.attachedTo // a new object is attached to nothing (CR 400.7); what was attached to it is checked by the
+  delete obj.attachedAt // state-based actions (704.5m–n)
 
   if (to === 'battlefield') {
     tx.battlefield().push(id)

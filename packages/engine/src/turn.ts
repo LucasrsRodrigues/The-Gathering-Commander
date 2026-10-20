@@ -2,8 +2,8 @@
 
 import type { Tx } from './tx'
 import { STEPS, type Ability, type GameState, type PlayerId, type StackItem, type Step, type TargetSpec } from './types'
-import { applyAbility } from './effects/apply'
-import { stillLegal } from './effects/targets'
+import { applyAbility, attach } from './effects/apply'
+import { castTargetsOf, stillLegal } from './effects/targets'
 import { onCombatStep } from './combat'
 import { clearPassUntil } from './stops'
 import { putTriggersOnStack } from './triggers'
@@ -157,7 +157,12 @@ export function finishResolution(tx: Tx, item: StackItem) {
   }
   if (item.kind === 'card' && item.objectId) {
     const obj = tx.s.objects[item.objectId]!
-    if (isPermanentCard(obj)) moveObject(tx, obj.id, 'battlefield', { controller: item.controller })
+    if (isPermanentCard(obj)) {
+      moveObject(tx, obj.id, 'battlefield', { controller: item.controller })
+      // CR 303.4f: an Aura spell enters attached to the object it targeted.
+      const target = item.targets?.[0]
+      if (obj.card.rules?.enchant && !item.manual && target && 'object' in target) attach(tx, obj.id, target.object)
+    }
     else {
       const spellMana = obj.card.rules?.spellMana
       moveObject(tx, obj.id, 'graveyard')
@@ -184,7 +189,8 @@ function targetSpecsOf(tx: Tx, item: StackItem): TargetSpec[] {
   if (item.snapshot) return item.snapshot.targets ?? []
   const source = item.objectId ?? item.sourceId
   const rules = source ? tx.s.objects[source]?.card.rules : undefined
-  if (!item.ability || !rules) return []
+  if (!rules) return []
+  if (!item.ability) return item.kind === 'card' ? castTargetsOf(rules) : [] // an Aura (épico 12)
   if (item.ability.from === 'spell') return rules.spell?.targets ?? []
   if (item.ability.from === 'etb') return rules.etb?.[item.ability.index]?.targets ?? []
   return rules.activated?.[item.ability.index]?.targets ?? []

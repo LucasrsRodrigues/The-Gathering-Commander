@@ -150,6 +150,15 @@ function createTokens(tx: Tx, controller: PlayerId, def: TokenDef, count: number
   }
 }
 
+export function attach(tx: Tx, id: ObjectId, host: ObjectId) {
+  const w = tx.object(id)
+  const at = tx.tick()
+  w.attachedTo = host
+  w.attachedAt = at
+  w.timestamp = at
+  tx.emit({ type: 'attached', objectId: id, to: host })
+}
+
 function addCounters(tx: Tx, obj: GameObject, counter: string, amount: number) {
   if (amount <= 0 || obj.zone !== 'battlefield') return
   const key = counter === '+1/+1' ? PLUS_ONE : counter
@@ -213,6 +222,14 @@ export function applyEffect(tx: Tx, effect: Effect, ctx: ValueContext) {
         }
       }
       return
+    case 'attach': {
+      // CR 701.3: attach the source to the target; a new timestamp (613.7e). Equip's target is checked on resolution.
+      const source = ctx.sourceId ? tx.s.objects[ctx.sourceId] : undefined
+      const host = objectTargets(tx, ctx)[0]
+      if (!source || source.zone !== 'battlefield' || !host || host.zone !== 'battlefield' || host.id === source.id) return
+      attach(tx, source.id, host.id)
+      return
+    }
     case 'addMana':
       if (effect.produces.kind === 'fixed') addMana(tx, ctx.controller, effect.produces.mana, ctx.sourceId ?? null)
       return

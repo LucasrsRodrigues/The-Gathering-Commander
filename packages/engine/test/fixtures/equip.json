@@ -1,0 +1,154 @@
+[
+ {
+  "name": "Swiftfoot Boots",
+  "typeLine": "Artifact — Equipment",
+  "manaCost": "{2}",
+  "oracleText": "Equipped creature has hexproof and haste. (It can't be the target of spells or abilities your opponents control. It can attack and {T} no matter when it came under your control.)\nEquip {1} ({1}: Attach to target creature you control. Equip only as a sorcery.)",
+  "keywords": [
+   "Equip"
+  ],
+  "colorIdentity": []
+ },
+ {
+  "name": "Lightning Greaves",
+  "typeLine": "Artifact — Equipment",
+  "manaCost": "{2}",
+  "oracleText": "Equipped creature has haste and shroud. (It can't be the target of spells or abilities.)\nEquip {0}",
+  "keywords": [
+   "Equip"
+  ],
+  "colorIdentity": []
+ },
+ {
+  "name": "Bonesplitter",
+  "typeLine": "Artifact — Equipment",
+  "manaCost": "{1}",
+  "oracleText": "Equipped creature gets +2/+0.\nEquip {1}",
+  "keywords": [
+   "Equip"
+  ],
+  "colorIdentity": []
+ },
+ {
+  "name": "Loxodon Warhammer",
+  "typeLine": "Artifact — Equipment",
+  "manaCost": "{3}",
+  "oracleText": "Equipped creature gets +3/+0 and has trample and lifelink.\nEquip {3}",
+  "keywords": [
+   "Equip"
+  ],
+  "colorIdentity": []
+ },
+ {
+  "name": "Rancor",
+  "typeLine": "Enchantment — Aura",
+  "manaCost": "{G}",
+  "oracleText": "Enchant creature\nEnchanted creature gets +2/+0 and has trample.\nWhen this Aura is put into a graveyard from the battlefield, return it to its owner's hand.",
+  "keywords": [
+   "Enchant"
+  ],
+  "colorIdentity": [
+   "G"
+  ]
+ },
+ {
+  "name": "Holy Strength",
+  "typeLine": "Enchantment — Aura",
+  "manaCost": "{W}",
+  "oracleText": "Enchant creature\nEnchanted creature gets +1/+2.",
+  "keywords": [
+   "Enchant"
+  ],
+  "colorIdentity": [
+   "W"
+  ]
+ },
+ {
+  "name": "Unholy Strength",
+  "typeLine": "Enchantment — Aura",
+  "manaCost": "{B}",
+  "oracleText": "Enchant creature\nEnchanted creature gets +2/+1.",
+  "keywords": [
+   "Enchant"
+  ],
+  "colorIdentity": [
+   "B"
+  ]
+ },
+ {
+  "name": "Pacifism",
+  "typeLine": "Enchantment — Aura",
+  "manaCost": "{1}{W}",
+  "oracleText": "Enchant creature\nEnchanted creature can't attack or block.",
+  "keywords": [
+   "Enchant"
+  ],
+  "colorIdentity": [
+   "W"
+  ]
+ },
+ {
+  "name": "Blackblade Reforged",
+  "typeLine": "Legendary Artifact — Equipment",
+  "manaCost": "{2}",
+  "oracleText": "Equipped creature gets +1/+1 for each land you control.\nEquip legendary creature {3}\nEquip {7}",
+  "keywords": [
+   "Equip"
+  ],
+  "colorIdentity": []
+ },
+ {
+  "name": "Whispersilk Cloak",
+  "typeLine": "Artifact — Equipment",
+  "manaCost": "{3}",
+  "oracleText": "Equipped creature can't be blocked and has shroud. (It can't be the target of spells or abilities.)\nEquip {2}",
+  "keywords": [
+   "Equip"
+  ],
+  "colorIdentity": []
+ },
+ {
+  "name": "Konda's Banner",
+  "typeLine": "Legendary Artifact — Equipment",
+  "manaCost": "{2}",
+  "oracleText": "Konda's Banner can be attached only to a legendary creature.\nCreatures that share a color with equipped creature get +1/+1.\nCreatures that share a creature type with equipped creature get +1/+1.\nEquip {2}",
+  "keywords": [
+   "Equip"
+  ],
+  "colorIdentity": []
+ },
+ {
+  "name": "Shuko",
+  "typeLine": "Artifact — Equipment",
+  "manaCost": "{1}",
+  "oracleText": "Equipped creature gets +1/+0.\nEquip {0} ({0}: Attach to target creature you control. Equip only as a sorcery.)",
+  "keywords": [
+   "Equip"
+  ],
+  "colorIdentity": []
+ },
+ {
+  "name": "Ethereal Armor",
+  "typeLine": "Enchantment — Aura",
+  "manaCost": "{W}",
+  "oracleText": "Enchant creature\nEnchanted creature gets +1/+1 for each enchantment you control and has first strike.",
+  "keywords": [
+   "Enchant"
+  ],
+  "colorIdentity": [
+   "W"
+  ]
+ },
+ {
+  "name": "Utopia Sprawl",
+  "typeLine": "Enchantment — Aura",
+  "manaCost": "{G}",
+  "oracleText": "Enchant Forest\nAs this Aura enters, choose a color.\nWhenever enchanted Forest is tapped for mana, its controller adds an additional one mana of the chosen color.",
+  "keywords": [
+   "Enchant"
+  ],
+  "colorIdentity": [
+   "G"
+  ]
+ }
+]

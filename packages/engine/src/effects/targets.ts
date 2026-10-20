@@ -3,7 +3,7 @@
 // variant lets the table highlight legal targets online.
 
 import { charsOf, fromView, type Characteristics } from '../layers'
-import type { GameState, ObjectId, PlayerId, Target, TargetSpec } from '../types'
+import type { CardRules, GameState, ObjectId, PlayerId, Target, TargetSpec } from '../types'
 import type { PlayerView } from '../view'
 import { matchesFilter, type FilterSubject } from './value'
 
@@ -59,11 +59,19 @@ function legalOn(board: Board, spec: TargetSpec, target: Target, ctx: TargetCont
   if (spec.kind === 'any') {
     if (board.zone(target.object) !== 'battlefield') return false
     const types = board.chars(target.object)?.types ?? []
-    return types.includes('creature') || types.includes('planeswalker')
+    return (types.includes('creature') || types.includes('planeswalker')) && targetable(board, target.object, ctx)
   }
   if (spec.kind !== 'object') return false
   if (board.zone(target.object) !== (spec.zone ?? 'battlefield')) return false
-  return matchesFilter(board.state, obj, spec.filter, ctx)
+  return matchesFilter(board.state, obj, spec.filter, ctx) && targetable(board, target.object, ctx)
+}
+
+// Épico 12: Shroud — no spell or ability can target it (CR 702.18); Hexproof — none an opponent controls (702.11).
+function targetable(board: Board, id: ObjectId, ctx: TargetContext): boolean {
+  const c = board.chars(id)
+  if (!c || board.zone(id) !== 'battlefield') return true
+  if (c.keywords.includes('shroud')) return false
+  return !(c.keywords.includes('hexproof') && c.controller !== ctx.controller)
 }
 
 function all(board: Board, spec: TargetSpec, ctx: TargetContext): Target[] {
@@ -71,6 +79,12 @@ function all(board: Board, spec: TargetSpec, ctx: TargetContext): Target[] {
   const objects = (zone: 'battlefield' | 'stack' | 'graveyard'): Target[] => board.ids(zone).map((object) => ({ object }))
   const candidates = spec.kind === 'player' ? players : spec.kind === 'any' ? [...objects('battlefield'), ...players] : objects(spec.zone ?? 'battlefield')
   return candidates.filter((t) => legalOn(board, spec, t, ctx))
+}
+
+// What casting a card asks to target: its spell's targets, or an Aura's "Enchant" (CR 303.4a, 601.2c).
+export function castTargetsOf(rules: CardRules | undefined): TargetSpec[] {
+  if (rules?.spell?.targets?.length) return rules.spell.targets
+  return rules?.enchant ? [{ kind: 'object', filter: rules.enchant, count: 1 }] : []
 }
 
 export const legalTargets = (state: GameState, spec: TargetSpec, ctx: TargetContext) => all(stateBoard(state), spec, ctx)

@@ -41,6 +41,7 @@ export type Supertype = 'legendary' | 'basic' | 'snow'
 export const KEYWORDS = [
   'flash', 'haste', 'vigilance', 'defender', 'flying', 'reach', 'menace',
   'trample', 'firstStrike', 'doubleStrike', 'deathtouch', 'lifelink', 'indestructible',
+  'hexproof', 'shroud', // épico 12: targeting (CR 702.11, 702.18)
 ] as const
 export type Keyword = (typeof KEYWORDS)[number]
 
@@ -84,6 +85,7 @@ export interface CardRules {
   manaAbilities: ManaAbility[]
   hasUnrecognizedMana?: boolean // an activated ability adds mana in a way the parser does not know → declared mana
   entersTapped?: boolean
+  enchant?: Filter // épico 12: an Aura's "Enchant <x>" (CR 303.4a): its target when cast, and what it may stay on
   spellMana?: ManaAmount // instants/sorceries whose whole text is "Add {B}{B}{B}."
   colorIdentity: ManaColor[]
   colors?: ManaColor[] // épico 12, CR 105.2: when the cost does not say it (tokens); otherwise derived from the cost (layers.ts)
@@ -203,6 +205,7 @@ export type Effect =
   | { kind: 'search'; filter: Filter; to: 'hand' | 'battlefield' | 'split'; tapped?: boolean; amount: Value } // split: Cultivate (one to the battlefield tapped, the rest to hand)
   | { kind: 'scry' | 'surveil'; amount: Value }
   | { kind: 'addMana'; produces: ManaProduction }
+  | { kind: 'attach'; to: 'target' } // épico 12: the source (an Equipment) becomes attached to the target (CR 701.3)
 
 export interface Ability {
   targets?: TargetSpec[]
@@ -260,6 +263,7 @@ export interface GameObject {
   controlledSince: number // turn number since which its controller has controlled it (CR 302.6)
   ptMods: { power: number; toughness: number }[] // manual "until end of turn" adjustments (layer 7c, épico 12)
   attachedTo?: ObjectId // épico 12: the object this Equipment or Aura is attached to (T12.4)
+  attachedAt?: number // when it was attached: a host that left and came back after this is a new object (CR 400.7)
 }
 
 export type LossReason = 'life' | 'poison' | 'commanderDamage' | 'emptyLibrary' | 'conceded'
@@ -550,6 +554,7 @@ export type GameEvent =
   | { type: 'resolvedManually'; player: PlayerId; item: StackItem } // "Resolver à mão": the players apply it by hand
   | { type: 'libraryArranged'; player: PlayerId; kind: 'scry' | 'surveil'; top: number; away: number } // how many, not which
   | { type: 'triggerSkipped'; sourceId: ObjectId; text: string } // CR 603.3d: no legal target, the trigger is removed
+  | { type: 'attached'; objectId: ObjectId; to: ObjectId | null } // épico 12: equipped, enchanted, or unattached (null)
   | { type: 'effectDamage'; sourceId?: ObjectId; to: Target; amount: number } // épico 11: damage from a spell or ability
   | { type: 'abilityResolving'; item: StackItem; text: string } // épico 11: an automated ability applies its effects
   | { type: 'manualStep'; text: string; objectId?: ObjectId } // épico 11: a part the players do by hand

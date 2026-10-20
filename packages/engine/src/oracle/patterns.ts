@@ -5,8 +5,8 @@
 // (deriveRules.ts) uses this file: the rules core never sees Oracle text.
 
 import { parseManaCost } from '../deriveRules'
-import type { Ability, AbilityCost, ActivatedAbility, CardType, ManaAbility } from '../types'
-import { nounFilter, parseSpellLine } from './sentences'
+import { KEYWORDS, type Ability, type AbilityCost, type ActivatedAbility, type CardType, type Change, type Filter, type Keyword, type ManaAbility, type StaticAbility } from '../types'
+import { countValue, nounFilter, parseSpellLine } from './sentences'
 
 export interface LineContext {
   types: CardType[] // of the card being read
@@ -18,6 +18,8 @@ export interface Recognized {
   etb?: Ability
   activated?: ActivatedAbility
   mana?: ManaAbility
+  statics?: StaticAbility // épico 12
+  enchant?: Filter // épico 12: an Aura's "Enchant <x>"
 }
 
 export interface LinePattern {
@@ -93,7 +95,68 @@ const ACTIVATED_LINE: LinePattern = {
   },
 }
 
-export const PATTERNS: LinePattern[] = [SPELL_LINE, ETB_LINE, ACTIVATED_LINE]
+// Épico 12: "Equip {N}" and "Equip legendary creature {N}" (CR 702.6): attach to target creature you control, only
+// as a sorcery.
+const EQUIP_LINE: LinePattern = {
+  id: 'equip-line',
+  match(line) {
+    const m = /^Equip( legendary creature)? ((?:\{[^}]+\})+)$/.exec(line)
+    const mana = m && parseManaCost(m[2]!)
+    if (!m || !mana || mana.unknown || mana.x) return null
+    const filter: Filter = { types: ['creature'], controller: 'you', ...(m[1] ? { supertypes: ['legendary'] } : {}) }
+    return { activated: { text: line, cost: { mana }, sorcerySpeed: true, targets: [{ kind: 'object', filter, count: 1 }], effects: [{ kind: 'attach', to: 'target' }] } }
+  },
+}
+
+// "Enchant creature", "Enchant land", "Enchant creature you control"… (CR 303.4a), on Auras.
+const ENCHANT_LINE: LinePattern = {
+  id: 'enchant-line',
+  match(line) {
+    const m = /^Enchant (.+)$/.exec(line)
+    const filter = m && nounFilter(m[1]!)
+    return filter ? { enchant: filter } : null
+  },
+}
+
+// "haste", "hexproof and haste", "flying, vigilance, and lifelink" → keywords the engine knows; null otherwise.
+function keywordList(text: string): Keyword[] | null {
+  const words = text.replace(/, and /g, ', ').replace(/ and /g, ', ').split(', ')
+  const out: Keyword[] = []
+  for (const w of words) {
+    const k = KEYWORDS.find((x) => x.replace(/[A-Z]/g, (c) => ` ${c.toLowerCase()}`) === w)
+    if (!k) return null
+    out.push(k)
+  }
+  return out.length ? out : null
+}
+const signedValue = (s: string) => ({ kind: 'fixed' as const, n: Number(s) })
+
+// "Equipped creature gets +2/+2 [and has trample].", "Enchanted creature has flying." (layers 6 and 7c).
+const ATTACHED_STATIC: LinePattern = {
+  id: 'attached-static',
+  match(line) {
+    const m = /^(Equipped|Enchanted) creature (?:gets ([+-]\d{1,2})\/([+-]\d{1,2})(?: for each (.+?))?(?: and has (.+?))?|has (.+?))\.$/.exec(line)
+    if (!m) return null
+    const changes: Change[] = []
+    if (m[2]) {
+      // "+1/+1 for each land you control": the count where the 1 was (T11.11's counts).
+      const count = m[4] ? countValue(m[4]) : null
+      if (m[4] && (!count || Math.abs(Number(m[2])) > 1 || Math.abs(Number(m[3])) > 1)) return null
+      const each = (n: string) => (count && Number(n) === 1 ? count : count && Number(n) === 0 ? signedValue('0') : signedValue(n))
+      if (count && (Number(m[2]) < 0 || Number(m[3]) < 0)) return null
+      changes.push({ kind: 'modifyPT', power: each(m[2]), toughness: each(m[3]!) })
+    }
+    const kws = m[5] ?? m[6]
+    if (kws) {
+      const keywords = keywordList(kws)
+      if (!keywords) return null
+      changes.push({ kind: 'addKeywords', keywords })
+    }
+    return { statics: { affects: { kind: 'attached' }, changes, text: line } }
+  },
+}
+
+export const PATTERNS: LinePattern[] = [SPELL_LINE, ETB_LINE, ACTIVATED_LINE, EQUIP_LINE, ENCHANT_LINE, ATTACHED_STATIC]
 
 export function recognize(line: string, ctx: LineContext, patterns: readonly LinePattern[] = PATTERNS): Recognized | null {
   for (const p of patterns) {

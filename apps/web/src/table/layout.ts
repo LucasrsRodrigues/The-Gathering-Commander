@@ -38,10 +38,11 @@ export interface TableLayout {
 
 type Row = 'creature' | 'other' | 'land'
 
+// The row by what the object is now (the view's characteristics: an animated land goes with the creatures).
 export function rowOf(obj: ObjectView): Row {
-  const type = obj.card?.typeLine?.toLowerCase() ?? ''
-  if (type.includes('creature')) return 'creature'
-  if (type.includes('land')) return 'land'
+  const types = obj.types?.length ? obj.types : (obj.card?.typeLine?.toLowerCase() ?? '').split(/[^a-z]+/)
+  if (types.includes('creature')) return 'creature'
+  if (types.includes('land')) return 'land'
   return 'other'
 }
 
@@ -99,7 +100,9 @@ export function layoutTable(view: PlayerView, viewer: PlayerId): TableLayout {
       })
     }
 
-    const mine = view.battlefield.map((id) => view.objects[id]).filter((o): o is ObjectView => !!o && o.controller === seat)
+    // Épico 12: what is attached to a permanent on the table is drawn with it, not in a row of its own.
+    const attached = (o: ObjectView) => !!o.attachedTo && view.objects[o.attachedTo]?.zone === 'battlefield'
+    const mine = view.battlefield.map((id) => view.objects[id]).filter((o): o is ObjectView => !!o && o.controller === seat && !attached(o))
     for (const row of ['creature', 'other', 'land'] as const) {
       placeRow(mine.filter((o) => !o.arrangement && rowOf(o) === row).map((o) => o.id), x0, x1, rows[row], scale, cards)
     }
@@ -109,6 +112,18 @@ export function layoutTable(view: PlayerView, viewer: PlayerId): TableLayout {
       cards.set(id, { x: commander.x + i * 0.35, z: commander.z, scale, layer: i })
     })
   })
+
+  // Attachments: tucked behind their permanent, a little up and to the right, one under the other (Arena style).
+  const byHost = new Map<string, string[]>()
+  for (const id of view.battlefield) {
+    const host = view.objects[id]?.attachedTo
+    if (host && view.objects[host]?.zone === 'battlefield') byHost.set(host, [...(byHost.get(host) ?? []), id])
+  }
+  for (const [host, ids] of byHost) {
+    const at = cards.get(host)
+    if (!at) continue
+    ids.forEach((id, k) => cards.set(id, { x: at.x + 0.22 * (k + 1) * at.scale, z: at.z - 0.36 * (k + 1) * at.scale, scale: at.scale, layer: Math.max(-2, at.layer - 1 - k) }))
+  }
 
   view.stack.forEach((item, i) => {
     if (item.objectId) cards.set(item.objectId, { x: -1.5 + i * 0.7, z: 0, scale: 1.1, layer: i, floating: true })

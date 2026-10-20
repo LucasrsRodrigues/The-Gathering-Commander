@@ -89,6 +89,8 @@ export function deriveCardRulesWith(facts: OracleFacts, patterns: readonly LineP
           : hit.spell
       }
       if (hit.etb) rules.etb = [...(rules.etb ?? []), hit.etb]
+      if (hit.statics) rules.statics = [...(rules.statics ?? []), hit.statics]
+      if (hit.enchant) rules.enchant = hit.enchant
       if (hit.activated) rules.activated = [...(rules.activated ?? []), hit.activated]
       if (hit.mana) rules.manaAbilities = dedupe([...rules.manaAbilities, hit.mana])
       understood++
